@@ -1,0 +1,53 @@
+@extends('layouts.app')
+
+@section('page-title', 'Historique des ventes')
+@section('page-subtitle', 'Toutes les ventes enregistrées')
+
+@section('content')
+<div class="card">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <h2 class="text-xl font-bold text-gray-800">Ventes</h2>
+        <a href="{{ route('ventes.create') }}" class="btn-success"><i class="fas fa-plus"></i> Nouvelle vente</a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Facture</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Total TTC</th>
+                    <th>Paiement</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($ventes as $vente)
+                <tr>
+                    <td class="font-mono font-medium">{{ $vente->numero_facture }}</td>
+                    <td>{{ $vente->client->nom_complet ?? 'Client non renseigné' }}</td>
+                    <td>{{ $vente->date_vente->format('d/m/Y H:i') }}</td>
+                    <td class="font-bold">{{ number_format($vente->total_ttc, 0, ',', ' ') }} CFA</td>
+                    <td><span class="badge badge-info">{{ ucfirst($vente->mode_paiement) }}</span></td>
+                    <td>
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{{ route('ventes.show', $vente) }}" class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></a>
+                            <a href="{{ route('ventes.pdf', $vente) }}" class="text-red-600 hover:text-red-800"><i class="fas fa-file-pdf"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="text-center py-8 text-gray-500">
+                        <i class="fas fa-shopping-cart text-4xl block mb-2"></i>
+                        Aucune vente enregistrée.
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-4">{{ $ventes->links() }}</div>
+</div>
+@endsection
